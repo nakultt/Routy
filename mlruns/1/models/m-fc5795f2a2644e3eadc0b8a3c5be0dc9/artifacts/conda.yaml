@@ -1,0 +1,25 @@
+channels:
+- conda-forge
+dependencies:
+- python=3.11.9
+- pip<=25.3
+- pip:
+  - mlflow==3.8.1
+  - cloudpickle==3.1.2
+  - gmpy2==2.2.2
+  - matplotlib==3.10.8
+  - numba==0.63.1
+  - numpy==2.0.1
+  - pandas==2.3.3
+  - pyarrow==22.0.0
+  - pytorch-forecasting==1.5.0
+  - scikit-learn==1.8.0
+  - scipy==1.17.0
+  - torch-cluster==1.6.3
+  - torch-geometric==2.5.3
+  - torch-scatter==2.1.2
+  - torch-sparse==0.6.18
+  - torch-spline-conv==1.2.2
+  - torch==2.5.1
+  - torchvision==0.20.1
+name: mlflow-env

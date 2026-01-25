@@ -1,0 +1,43 @@
+{
+  "best_validation": {
+    "val_auc": 0.49667637953014027,
+    "val_accuracy": 0.7917808219178082,
+    "val_f1": 0.0,
+    "val_precision": 0.0,
+    "val_recall": 0.0,
+    "val_specificity": 0.9999999999913496,
+    "val_balanced_accuracy": 0.4999999999956748,
+    "val_log_loss": 0.6208357148094575,
+    "val_loss": 0.034831836252756744,
+    "val_delay_mae": 3.216358184814453,
+    "val_delay_rmse": 8.437819637319441,
+    "val_delay_mape": "99.58146",
+    "val_delay_r2": -0.16266584396362305
+  },
+  "test": {
+    "test_auc": 0.542913120001356,
+    "test_accuracy": 0.7897260273972603,
+    "test_f1": 0.0,
+    "test_precision": 0.0,
+    "test_recall": 0.0,
+    "test_specificity": 0.999999999991327,
+    "test_balanced_accuracy": 0.4999999999956635,
+    "test_log_loss": 0.6212252830897408,
+    "test_loss": 0.034969586150153824,
+    "test_delay_mae": 3.1507773399353027,
+    "test_delay_rmse": 8.242693815905904,
+    "test_delay_mape": "99.53579",
+    "test_delay_r2": -0.16332471370697021,
+    "confusion_matrix": "[[1153    0]\n [ 307    0]]",
+    "true_negatives": 1153.0,
+    "false_positives": 0.0,
+    "false_negatives": 307.0,
+    "true_positives": 0.0,
+    "specificity": 0.999999999991327,
+    "sensitivity": 0.0,
+    "ppv": 0.0,
+    "npv": 0.7897260273918513,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.9999999999674267
+  }
+}

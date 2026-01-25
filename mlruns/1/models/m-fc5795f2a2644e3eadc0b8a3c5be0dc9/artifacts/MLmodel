@@ -1,0 +1,23 @@
+artifact_path: file:///E:/Github/Routy/mlruns/1/models/m-fc5795f2a2644e3eadc0b8a3c5be0dc9/artifacts
+flavors:
+  python_function:
+    config:
+      device: null
+    data: data
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pytorch
+    pickle_module_name: mlflow.pytorch.pickle_module
+    python_version: 3.11.9
+  pytorch:
+    code: null
+    model_data: data
+    pytorch_version: 2.5.1
+mlflow_version: 3.8.1
+model_id: m-fc5795f2a2644e3eadc0b8a3c5be0dc9
+model_size_bytes: 4676246
+model_uuid: m-fc5795f2a2644e3eadc0b8a3c5be0dc9
+prompts: null
+run_id: d5bceee891b848e5838ea0ade133dbe0
+utc_time_created: '2026-01-15 14:08:44.738736'

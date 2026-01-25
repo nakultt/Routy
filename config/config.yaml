@@ -1,0 +1,340 @@
+# =============================================================================
+# Supply Chain Disruption Prediction - Configuration
+# GNN + TFT Hybrid Model with India-Specific Features
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Data Configuration
+# -----------------------------------------------------------------------------
+data:
+  path: "DataCoSupplyChainDataset_diverse.csv"
+  encoding: "utf-8"
+  test_size: 0.1
+  val_size: 0.1
+  random_seed: 42
+  
+  # Columns to use
+  target_column: "Late_delivery_risk"
+  delay_column: "delay_days"
+  date_column: "order date (DateOrders)"
+  
+  # Feature groups
+  numerical_features:
+    - "Days for shipping (real)"
+    - "Days for shipment (scheduled)"
+    - "Product Price"
+    - "Order Item Quantity"
+    - "Latitude"
+    - "Longitude"
+    - "Sender_Latitude"
+    - "Sender_Longitude"
+    - "route_risk_score"
+  
+  categorical_features:
+    - "Type"
+    - "Category Name"
+    - "Market"
+    - "Order Region"
+    - "Order Country"
+    - "Customer Country"
+    - "Shipping Mode"
+    - "disruption_type"
+
+# -----------------------------------------------------------------------------
+# Graph Configuration
+# -----------------------------------------------------------------------------
+graph:
+  # Node types in heterogeneous graph
+  node_types:
+    - customer
+    - product
+    - region
+    - category
+  
+  # Edge types connecting nodes
+  edge_types:
+    - customer_purchases_product
+    - product_belongs_to_category
+    - customer_ships_to_region
+    - region_has_product
+  
+  # Graph construction parameters
+  min_edge_weight: 1
+  max_neighbors: 50
+  temporal_snapshots: 30  # Days per snapshot for dynamic graphs
+
+# -----------------------------------------------------------------------------
+# GNN (Graph Neural Network) Configuration
+# -----------------------------------------------------------------------------
+gnn:
+  # Architecture
+  model_type: "GraphSAGE"  # Options: GraphSAGE, GAT, GCN
+  hidden_channels: 128
+  output_channels: 64
+  num_layers: 3
+  
+  # Regularization
+  dropout: 0.3
+  batch_norm: true
+  
+  # Aggregation settings
+  aggregation: "mean"  # Options: mean, max, lstm
+  normalize: true
+  
+  # Attention (for GAT)
+  attention_heads: 4
+  attention_dropout: 0.2
+
+# -----------------------------------------------------------------------------
+# TFT (Temporal Fusion Transformer) Configuration
+# -----------------------------------------------------------------------------
+tft:
+  # Architecture
+  hidden_size: 64
+  lstm_layers: 2
+  attention_heads: 4
+  
+  # Regularization
+  dropout: 0.1
+  hidden_continuous_size: 32
+  
+  # Sequence lengths
+  max_encoder_length: 30  # Days of history
+  max_prediction_length: 7  # Days to forecast
+  min_encoder_length: 15
+  
+  # Output configuration
+  output_size: 7  # Quantile outputs
+  quantiles:
+    - 0.02
+    - 0.1
+    - 0.25
+    - 0.5
+    - 0.75
+    - 0.9
+    - 0.98
+
+# -----------------------------------------------------------------------------
+# Fusion Layer Configuration
+# -----------------------------------------------------------------------------
+fusion:
+  method: "attention"  # Options: attention, concatenation, gating
+  attention_heads: 4
+  fusion_dropout: 0.1
+  layer_norm: true
+  
+  # Gating mechanism (if method=gating)
+  gate_hidden_size: 32
+
+# -----------------------------------------------------------------------------
+# Training Configuration
+# -----------------------------------------------------------------------------
+training:
+  # Basic settings
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 1
+  
+  # Early stopping
+  early_stopping_patience: 10
+  min_delta: 0.001
+  
+  # Gradient handling
+  gradient_clip: 1.0
+  accumulation_steps: 1
+  
+  # Learning rate scheduling
+  scheduler: "reduce_on_plateau"  # Options: reduce_on_plateau, cosine, step
+  scheduler_patience: 5
+  scheduler_factor: 0.5
+  
+  # Mixed precision training (for RTX 4060)
+  use_amp: true
+  
+  # Loss weights
+  classification_weight: 1.0
+  regression_weight: 0.5
+  
+  # Class imbalance handling
+  use_class_weights: true
+  focal_loss_gamma: 2.0
+
+# -----------------------------------------------------------------------------
+# MLflow Configuration
+# -----------------------------------------------------------------------------
+mlflow:
+  experiment_name: "supply-chain-disruption-gnn-tft"
+  tracking_uri: "mlruns"
+  
+  # Logging settings
+  log_models: true
+  log_artifacts: true
+  log_system_metrics: true
+  
+  # Model registry
+  registered_model_name: "gnn-tft-supply-chain"
+
+# -----------------------------------------------------------------------------
+# Ray Tune Hyperparameter Optimization
+# -----------------------------------------------------------------------------
+ray_tune:
+  enabled: true
+  num_samples: 20
+  max_concurrent_trials: 2
+  
+  # Search space
+  search_space:
+    gnn_hidden_channels:
+      type: "choice"
+      values: [64, 128, 256]
+    gnn_num_layers:
+      type: "choice"
+      values: [2, 3, 4]
+    tft_hidden_size:
+      type: "choice"
+      values: [32, 64, 128]
+    learning_rate:
+      type: "loguniform"
+      min: 0.0001
+      max: 0.01
+    dropout:
+      type: "uniform"
+      min: 0.1
+      max: 0.5
+  
+  # Scheduler
+  scheduler: "ASHA"
+  grace_period: 10
+  reduction_factor: 2
+
+# -----------------------------------------------------------------------------
+# India-Specific Configuration
+# -----------------------------------------------------------------------------
+india_features:
+  enabled: true
+  
+  # Major festivals affecting supply chains
+  festivals:
+    - name: "Diwali"
+      months: [10, 11]
+      impact: "high_demand"
+    - name: "Pongal"
+      months: [1]
+      impact: "regional_high_demand"
+      regions: ["Tamil Nadu", "South Asia"]
+    - name: "Holi"
+      months: [3]
+      impact: "moderate_demand"
+    - name: "Durga Puja"
+      months: [9, 10]
+      impact: "regional_high_demand"
+      regions: ["West Bengal", "Eastern India"]
+  
+  # Monsoon seasons
+  monsoon:
+    southwest:
+      start_month: 6
+      end_month: 9
+      affected_regions: ["West India", "South India", "Central India"]
+    northeast:
+      start_month: 10
+      end_month: 12
+      affected_regions: ["Tamil Nadu", "Andhra Pradesh"]
+  
+  # Key trade routes
+  trade_routes:
+    - name: "Red Sea Route"
+      risk_factor: 0.3
+      affected_markets: ["Europe", "Pacific Asia"]
+    - name: "Chennai Port"
+      risk_factor: 0.2
+      affected_regions: ["Tamil Nadu", "South India"]
+
+# -----------------------------------------------------------------------------
+# External Data Sources (APIs)
+# -----------------------------------------------------------------------------
+external_data:
+  # Weather API
+  weather:
+    enabled: true
+    provider: "openweathermap"  # or "imd" for India Meteorological Department
+    api_key_env: "WEATHER_API_KEY"
+  
+  # News/Events API for real-time disruption alerts
+  news:
+    enabled: true
+    provider: "newsapi"
+    api_key_env: "NEWS_API_KEY"
+    keywords:
+      - "supply chain disruption"
+      - "port congestion"
+      - "shipping delay"
+      - "Red Sea crisis"
+  
+  # Economic indicators
+  economic:
+    enabled: false
+    sources:
+      - "world_bank_lpi"
+      - "dgft_trade_stats"
+
+# -----------------------------------------------------------------------------
+# Deployment Configuration
+# -----------------------------------------------------------------------------
+deployment:
+  # API settings
+  api:
+    host: "0.0.0.0"
+    port: 8000
+    workers: 4
+    cors_origins:
+      - "http://localhost:3000"
+      - "http://localhost:8501"
+  
+  # Streamlit dashboard
+  dashboard:
+    port: 8501
+    theme: "dark"
+  
+  # Model serving
+  model_path: "models/best_model"
+  batch_inference: true
+  max_batch_size: 128
+  
+  # Caching
+  cache_predictions: true
+  cache_ttl: 3600  # seconds
+
+# -----------------------------------------------------------------------------
+# Logging & Monitoring
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/training.log"
+  
+  # Tensorboard
+  tensorboard:
+    enabled: true
+    log_dir: "runs"
+
+# -----------------------------------------------------------------------------
+# Interpretability Configuration
+# -----------------------------------------------------------------------------
+interpretability:
+  # SHAP analysis
+  shap:
+    enabled: true
+    num_samples: 100
+    background_samples: 50
+  
+  # Attention visualization
+  attention_maps:
+    enabled: true
+    save_visualizations: true
+  
+  # Feature importance
+  feature_importance:
+    method: "permutation"  # Options: permutation, gradient, attention
+    num_repeats: 10
